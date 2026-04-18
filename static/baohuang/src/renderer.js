@@ -60,17 +60,31 @@ export class Renderer {
     }
 
     drawPlayers(players, currentIndex, emperorIndex, guardIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 100, labelY: this.canvas.height - CARD_HEIGHT - 130 },
-            { x: 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2, y: 80, labelY: 40 },
-            { x: this.canvas.width - 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 100, labelY: this.canvas.height / 2 - 150 }
-        ];
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2;
+        const radiusX = this.canvas.width * 0.38;
+        const radiusY = this.canvas.height * 0.32;
 
         for (let i = 0; i < players.length; i++) {
             const player = players[i];
-            const pos = positions[i];
+
+            let pos;
+            let labelY;
+            
+            if (i === 0) {
+                pos = {
+                    x: centerX,
+                    y: this.canvas.height - CARD_HEIGHT - 100
+                };
+                labelY = pos.y - 25;
+            } else {
+                const angle = (90 + i * 72) * Math.PI / 180;
+                pos = {
+                    x: centerX + radiusX * Math.cos(angle),
+                    y: centerY + radiusY * Math.sin(angle)
+                };
+                labelY = pos.y - CARD_HEIGHT / 2 - 35;
+            }
 
             let roleColor = COLORS.REBEL;
             let roleText = '';
@@ -92,9 +106,9 @@ export class Renderer {
                 label = '▶ ' + label;
             }
 
-            this.ctx.fillText(label, pos.x, pos.labelY);
+            this.ctx.fillText(label, pos.x, labelY);
             this.ctx.font = '12px Arial';
-            this.ctx.fillText(`剩余: ${player.cards.length}张`, pos.x, pos.labelY + 18);
+            this.ctx.fillText(`剩余: ${player.cards.length}张`, pos.x, labelY + 18);
 
             if (i !== 0 && player.cards.length > 0) {
                 const cardCount = Math.min(player.cards.length, 8);
@@ -114,15 +128,25 @@ export class Renderer {
     }
 
     drawLastPlay(cards, playerIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 200 },
-            { x: 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2, y: 180 },
-            { x: this.canvas.width - 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 30 }
-        ];
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2;
+        const radiusX = this.canvas.width * 0.22;
+        const radiusY = this.canvas.height * 0.18;
 
-        const pos = positions[playerIndex];
+        let pos;
+        if (playerIndex === 0) {
+            pos = {
+                x: centerX,
+                y: this.canvas.height - CARD_HEIGHT - 200
+            };
+        } else {
+            const angle = (90 + playerIndex * 72) * Math.PI / 180;
+            pos = {
+                x: centerX + radiusX * Math.cos(angle),
+                y: centerY + radiusY * Math.sin(angle)
+            };
+        }
+
         const startX = pos.x - (cards.length * CARD_OVERLAP) / 2;
 
         for (let i = 0; i < cards.length; i++) {
