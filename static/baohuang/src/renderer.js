@@ -60,13 +60,35 @@ export class Renderer {
     }
 
     drawPlayers(players, currentIndex, emperorIndex, guardIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 100, labelY: this.canvas.height - CARD_HEIGHT - 130 },
-            { x: 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2, y: 80, labelY: 40 },
-            { x: this.canvas.width - 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 100, labelY: this.canvas.height / 2 - 150 }
-        ];
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2 - 50;
+        const radius = 280;
+
+        const positions = [];
+        for (let i = 0; i < 5; i++) {
+            const angle = (i * 72 - 90) * Math.PI / 180;
+            let x = centerX + radius * Math.cos(angle);
+            let y = centerY + radius * Math.sin(angle);
+            let labelY;
+            let cardY;
+
+            if (i === 0) {
+                y = this.canvas.height - 130;
+                x = centerX;
+                labelY = y - 55;
+                cardY = y;
+            } else {
+                labelY = y - 65;
+                cardY = y + 15;
+            }
+
+            positions.push({
+                x: x,
+                y: y,
+                labelY: labelY,
+                cardY: cardY
+            });
+        }
 
         for (let i = 0; i < players.length; i++) {
             const player = players[i];
@@ -100,7 +122,7 @@ export class Renderer {
                 const cardCount = Math.min(player.cards.length, 8);
                 const startX = pos.x - (cardCount * 6) / 2;
                 for (let j = 0; j < cardCount; j++) {
-                    this.drawCard(startX + j * 6, pos.y - CARD_HEIGHT / 2, null, false);
+                    this.drawCard(startX + j * 6, pos.cardY - CARD_HEIGHT / 2, null, false);
                 }
             }
         }
@@ -114,13 +136,22 @@ export class Renderer {
     }
 
     drawLastPlay(cards, playerIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 200 },
-            { x: 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2, y: 180 },
-            { x: this.canvas.width - 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 30 }
-        ];
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2 - 50;
+        const radius = 90;
+
+        const positions = [];
+        for (let i = 0; i < 5; i++) {
+            const angle = (i * 72 - 90) * Math.PI / 180;
+            let x = centerX + radius * Math.cos(angle);
+            let y = centerY + radius * Math.sin(angle);
+
+            if (i === 0) {
+                y = this.canvas.height - 220;
+            }
+
+            positions.push({ x, y });
+        }
 
         const pos = positions[playerIndex];
         const startX = pos.x - (cards.length * CARD_OVERLAP) / 2;

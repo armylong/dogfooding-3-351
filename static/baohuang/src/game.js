@@ -91,7 +91,7 @@ export class Game {
 
             for (let i = player.cards.length - 1; i >= 0; i--) {
                 const cardX = startX + i * CARD_OVERLAP;
-                const cardY = this.canvas.height - CARD_HEIGHT - 60;
+                const cardY = this.canvas.height - CARD_HEIGHT - 80;
                 const isSelected = this.selectedCards.includes(i);
 
                 if (x >= cardX && x <= cardX + CARD_WIDTH && y >= cardY - (isSelected ? 20 : 0) && y <= cardY + CARD_HEIGHT) {
@@ -105,9 +105,9 @@ export class Game {
                 }
             }
 
-            if (this._isButtonClicked(x, y, this.canvas.width / 2 - 130, this.canvas.height - 35, 120, 40)) {
+            if (this._isButtonClicked(x, y, this.canvas.width / 2 - 130, this.canvas.height - 45, 120, 40)) {
                 this.playSelected();
-            } else if (this._isButtonClicked(x, y, this.canvas.width / 2 + 10, this.canvas.height - 35, 120, 40)) {
+            } else if (this._isButtonClicked(x, y, this.canvas.width / 2 + 10, this.canvas.height - 45, 120, 40)) {
                 this.pass();
             }
         }
@@ -287,9 +287,9 @@ export class Game {
         if (this.state === GAME_STATES.PLAYING && !this.players[this.currentIndex].isAI) {
             const player = this.players[0];
             const startX = this.canvas.width / 2 - (player.cards.length * CARD_OVERLAP) / 2;
-            this.renderer.drawPlayerCards(player.cards, startX, this.canvas.height - CARD_HEIGHT - 60, this.selectedCards);
-            this.renderer.drawButton(this.canvas.width / 2 - 130, this.canvas.height - 35, 120, 40, '出牌');
-            this.renderer.drawButton(this.canvas.width / 2 + 10, this.canvas.height - 35, 120, 40, '不出');
+            this.renderer.drawPlayerCards(player.cards, startX, this.canvas.height - CARD_HEIGHT - 80, this.selectedCards);
+            this.renderer.drawButton(this.canvas.width / 2 - 130, this.canvas.height - 45, 120, 40, '出牌');
+            this.renderer.drawButton(this.canvas.width / 2 + 10, this.canvas.height - 45, 120, 40, '不出');
         }
 
         if (this.state === GAME_STATES.GAME_OVER) {
