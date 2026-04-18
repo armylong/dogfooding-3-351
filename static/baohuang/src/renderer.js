@@ -60,13 +60,25 @@ export class Renderer {
     }
 
     drawPlayers(players, currentIndex, emperorIndex, guardIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 100, labelY: this.canvas.height - CARD_HEIGHT - 130 },
-            { x: 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2, y: 80, labelY: 40 },
-            { x: this.canvas.width - 120, y: this.canvas.height / 2, labelY: this.canvas.height / 2 - 50 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 100, labelY: this.canvas.height / 2 - 150 }
-        ];
+        // 使用五边形布局计算5个玩家的位置
+        // 中心点坐标
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2;
+        // 布局半径，根据画布大小调整
+        const radius = Math.min(this.canvas.width, this.canvas.height) * 0.38;
+
+        // 5个玩家的位置（均匀分布在圆周上）
+        // 索引0在底部（玩家自己），其他按顺时针排列
+        const positions = [];
+        for (let i = 0; i < 5; i++) {
+            // 从底部开始，顺时针排列，每个玩家间隔72度（360/5）
+            // 底部是 90度（PI/2），顺时针递减角度
+            const angle = Math.PI / 2 - (i * 2 * Math.PI / 5);
+            positions.push({
+                x: centerX + radius * Math.cos(angle),
+                y: centerY + radius * Math.sin(angle)
+            });
+        }
 
         for (let i = 0; i < players.length; i++) {
             const player = players[i];
@@ -82,6 +94,19 @@ export class Renderer {
                 roleText = ' [保]';
             }
 
+            // 计算标签和剩余张数的位置
+            // 所有玩家的标签统一显示在牌背上方，保持视觉一致性
+            let labelY, countY;
+            if (i === 0) {
+                // 玩家自己在底部，标签在手牌上方
+                labelY = pos.y - CARD_HEIGHT - 35;
+                countY = labelY + 18;
+            } else {
+                // 其他玩家，标签在牌背上方
+                labelY = pos.y - CARD_HEIGHT - 35;
+                countY = labelY + 18;
+            }
+
             this.ctx.fillStyle = roleColor;
             this.ctx.font = 'bold 14px Arial';
             this.ctx.textAlign = 'center';
@@ -92,15 +117,20 @@ export class Renderer {
                 label = '▶ ' + label;
             }
 
-            this.ctx.fillText(label, pos.x, pos.labelY);
+            // 绘制玩家名称
+            this.ctx.fillText(label, pos.x, labelY);
+            // 绘制剩余张数
             this.ctx.font = '12px Arial';
-            this.ctx.fillText(`剩余: ${player.cards.length}张`, pos.x, pos.labelY + 18);
+            this.ctx.fillText(`剩余: ${player.cards.length}张`, pos.x, countY);
 
+            // 绘制其他玩家的牌背（玩家自己不绘制）
             if (i !== 0 && player.cards.length > 0) {
                 const cardCount = Math.min(player.cards.length, 8);
                 const startX = pos.x - (cardCount * 6) / 2;
+                // 牌背位置统一在标签下方，避免与剩余张数重叠
+                const cardY = pos.y - CARD_HEIGHT / 2;
                 for (let j = 0; j < cardCount; j++) {
-                    this.drawCard(startX + j * 6, pos.y - CARD_HEIGHT / 2, null, false);
+                    this.drawCard(startX + j * 6, cardY, null, false);
                 }
             }
         }
@@ -114,19 +144,24 @@ export class Renderer {
     }
 
     drawLastPlay(cards, playerIndex) {
-        const positions = [
-            { x: this.canvas.width / 2, y: this.canvas.height - 200 },
-            { x: 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2, y: 180 },
-            { x: this.canvas.width - 220, y: this.canvas.height / 2 },
-            { x: this.canvas.width / 2 + 200, y: this.canvas.height / 2 - 30 }
-        ];
+        // 使用与 drawPlayers 相同的五边形布局计算
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2;
+        const radius = Math.min(this.canvas.width, this.canvas.height) * 0.38;
 
-        const pos = positions[playerIndex];
+        // 计算玩家位置，出牌位置在玩家位置内侧（靠近中心）
+        const angle = Math.PI / 2 - (playerIndex * 2 * Math.PI / 5);
+        // 出牌位置在玩家和中心之间，距离中心约 0.45 倍半径
+        const playRadius = radius * 0.45;
+        const pos = {
+            x: centerX + playRadius * Math.cos(angle),
+            y: centerY + playRadius * Math.sin(angle)
+        };
+
         const startX = pos.x - (cards.length * CARD_OVERLAP) / 2;
 
         for (let i = 0; i < cards.length; i++) {
-            this.drawCard(startX + i * CARD_OVERLAP, pos.y, cards[i], true);
+            this.drawCard(startX + i * CARD_OVERLAP, pos.y - CARD_HEIGHT / 2, cards[i], true);
         }
     }
 

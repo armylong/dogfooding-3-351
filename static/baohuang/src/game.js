@@ -91,7 +91,8 @@ export class Game {
 
             for (let i = player.cards.length - 1; i >= 0; i--) {
                 const cardX = startX + i * CARD_OVERLAP;
-                const cardY = this.canvas.height - CARD_HEIGHT - 60;
+                // 手牌区域Y坐标与渲染时一致
+                const cardY = this.canvas.height - CARD_HEIGHT - 80;
                 const isSelected = this.selectedCards.includes(i);
 
                 if (x >= cardX && x <= cardX + CARD_WIDTH && y >= cardY - (isSelected ? 20 : 0) && y <= cardY + CARD_HEIGHT) {
@@ -286,10 +287,13 @@ export class Game {
 
         if (this.state === GAME_STATES.PLAYING && !this.players[this.currentIndex].isAI) {
             const player = this.players[0];
+            // 手牌区域Y坐标，留出足够空间给按钮
+            const cardsY = this.canvas.height - CARD_HEIGHT - 80;
             const startX = this.canvas.width / 2 - (player.cards.length * CARD_OVERLAP) / 2;
-            this.renderer.drawPlayerCards(player.cards, startX, this.canvas.height - CARD_HEIGHT - 60, this.selectedCards);
-            this.renderer.drawButton(this.canvas.width / 2 - 130, this.canvas.height - 35, 120, 40, '出牌');
-            this.renderer.drawButton(this.canvas.width / 2 + 10, this.canvas.height - 35, 120, 40, '不出');
+            this.renderer.drawPlayerCards(player.cards, startX, cardsY, this.selectedCards);
+            // 按钮位置在手牌区域下方，避免被遮挡
+            this.renderer.drawButton(this.canvas.width / 2 - 130, this.canvas.height - 55, 120, 40, '出牌');
+            this.renderer.drawButton(this.canvas.width / 2 + 10, this.canvas.height - 55, 120, 40, '不出');
         }
 
         if (this.state === GAME_STATES.GAME_OVER) {
